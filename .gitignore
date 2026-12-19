@@ -2,3 +2,6 @@ projects/*/out/
 projects/*/mix.wav
 projects/*/cues.json
 __pycache__/
+series/*/*/out/
+series/*/*/mix.wav
+series/*/*/cues.json
