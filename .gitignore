@@ -1,0 +1,4 @@
+projects/*/out/
+projects/*/mix.wav
+projects/*/cues.json
+__pycache__/
