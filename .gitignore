@@ -5,3 +5,4 @@ __pycache__/
 series/*/*/out/
 series/*/*/mix.wav
 series/*/*/cues.json
+channel/*/out/
