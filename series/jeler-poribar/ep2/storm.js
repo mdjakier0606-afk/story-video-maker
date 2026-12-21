@@ -23,3 +23,19 @@ ITEMS.leaf = (o, t) => at(-10, 40, 1.62, () => { stroke([[0, 0], [0, -160]], '#6
 ITEMS.oar = (o, t) => { stroke([[10, 60], [-70, -250]], '#8a5f48', 9); poly([[-70, -250], [-96, -360], [-60, -372], [-50, -256]], '#a3714f', 3.4); };
 ITEMS.brokenOar = (o, t) => { stroke([[6, 50], [-40, -140]], '#8a5f48', 9); poly([[-40, -140], [-30, -160], [-50, -168], [-58, -150]], '#a3714f', 3); };
 ITEMS.handi = (o, t) => at(16, 26, .85, () => { oval(0, -6, 50, 42, '#b5643a', 4); box(-30, -56, 60, 16, 6, '#9c5230', 3.4); for (let i = 0; i < 3; i++) oval(-16 + i * 16, -62, 12, 7, '#f0c27a', 2.4); });
+// upside-down boat, half under water
+PROPS.flipBoat = (o, t) => { const b = Math.sin(t * 1.7) * 6; at(0, b, 1, () => { shape(() => { c.moveTo(-280, 0); c.quadraticCurveTo(-200, -120, 0, -130); c.quadraticCurveTo(200, -120, 300, 0); c.closePath(); }, o.col || '#5b3f30', 4); stroke([[-250, -40], [270, -40]], '#3f2a20', 3); stroke([[-150, -96], [170, -96]], '#3f2a20', 3); stroke([[-20, -132], [40, -132]], '#3f2a20', 6); }); const k = '42,58,118'; c.fillStyle = `rgb(${k})`; c.beginPath(); c.moveTo(-340, -6); for (let i = 0; i <= 12; i++) c.lineTo(-340 + 680 * i / 12, -6 + Math.sin(t * 3 + i * 1.4) * 9); c.lineTo(340, 80); c.lineTo(-340, 80); c.closePath(); c.fill(); stroke([[-200, 20], [-80, 20]], 'rgba(255,255,255,.4)', 4); stroke([[60, 36], [200, 36]], 'rgba(255,255,255,.4)', 4); };
+// a shawl (Minu's orna) wrapped round a child standing at the same x
+PROPS.shawl = (o, t) => { const k = o.col || '#3f9a6a'; shape(() => { c.moveTo(-46, -236); c.quadraticCurveTo(0, -262, 46, -236); c.lineTo(52, -132); c.quadraticCurveTo(0, -116, -52, -132); c.closePath(); }, k, 3.4); curve(-40, -226, 0, -200, 40, -226, dark(k, .25), 3); for (let i = 0; i < 5; i++) stroke([[-44 + i * 22, -128], [-46 + i * 22, -112]], dark(k, .2), 2.4); };
+// people seen from behind, looking at the river: o.who = [{ x, col, low, hair, skin, bun, child, white, lamp, leaf, shawl, point }]
+PROPS.backView = (o, t) => { for (const f of o.who || []) at(f.x, 0, (f.s || 1) * (f.child ? .66 : f.teen ? .88 : 1), () => {
+  const sk = f.skin || '#a9714a', hairc = f.hair || '#2b2220', low = f.low || f.col;
+  box(-46, -170, 38, 170, 10, low, 4); box(8, -170, 38, 170, 10, low, 4);
+  if (f.saree) shape(() => { c.moveTo(-70, -390); c.lineTo(70, -390); c.lineTo(86, 0); c.lineTo(-86, 0); c.closePath(); }, f.col, 4);
+  shape(() => { c.moveTo(-74, -392); c.quadraticCurveTo(0, -410, 74, -392); c.lineTo(66, -150); c.lineTo(-66, -150); c.closePath(); }, f.col, 4);
+  if (f.shawl) shape(() => { c.moveTo(-80, -396); c.quadraticCurveTo(0, -420, 80, -396); c.lineTo(78, -230); c.quadraticCurveTo(0, -210, -78, -230); c.closePath(); }, f.shawl, 4);
+  box(-104, -380, 32, 190, 14, f.saree ? f.col : sk, 4);
+  if (f.lamp || f.point) { stroke([[86, -380], [120, -470], [140, -560]], sk, 26); if (f.lamp) at(140, -560, 1.05, () => PROPS.lantern({}, t)); } else box(72, -380, 32, 190, 14, f.saree ? f.col : sk, 4);
+  box(-18, -420, 36, 36, 8, sk, 3.4); oval(0, -470, 62, 66, f.white ? '#e9e6ee' : hairc, 4); if (f.bun) oval(0, -500, 30, 24, f.white ? '#dcd8e2' : hairc, 3.4);
+  if (f.leaf) at(0, -560, 1.1, () => shape(() => { c.moveTo(-170, 20); c.quadraticCurveTo(-10, -140, 170, -20); c.quadraticCurveTo(20, -20, -170, 20); }, '#5fa64a', 4));
+}); };
