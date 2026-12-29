@@ -39,7 +39,7 @@ for _ in range(17):                                                             
 s = start['s1']
 for i in range(8): put(fx, pop(420+45*i), s+.45+.13*i, .10)
 put(fx, swish(1.5, 500, 5000), s+1.9, .10); [put(fx, bell(880*2**(k/12)), s+3.4+.09*i, .035) for i, k in enumerate((0, 4, 7, 12))]
-s = start['s2']; put(fx, swish(1.3, 300, 2500), s+1.9, .07); put(fx, swish(1.0, 300, 2500), s+4.0, .05)
+s = start['s2']; [put(fx, band(.14, 120, 1500)*np.exp(-np.arange(int(.14*SR))/SR*26), s+x, .16) for x in (.84, 1.89)]; put(fx, swish(1.3, 300, 2500), s+1.9, .07); put(fx, swish(1.0, 300, 2500), s+4.0, .05)
 s = start['s3']; tt = .0
 while tt < 2.25: put(fx, band(.26, 900, 5200)*np.hanning(int(.26*SR)), s+tt, .13); tt += np.pi/9.5
 put(fx, band(.5, 700, 5000)*np.exp(-np.arange(int(.5*SR))/SR*9), s+2.45, .22); put(fx, swish(1.5, 150, 2600), s+2.6, .22); put(fx, thud(), s+3.8, .60)
@@ -54,7 +54,7 @@ put(fx, swish(.5, 500, 2500), src(140), .07); put(fx, pop(190, .18), src(152), .
 for i in range(7): put(fx, swish(.3, 1500, 7000), src(157+4.5*i), .07)
 for i, f in enumerate((192, 197, 202)): put(fx, pop(520+90*i), src(f), .11)
 s = start['s7']; put(fx, swish(1.6, 700, 6000), s+.7, .08); [put(fx, bell(1047*2**(k/12)), s+2.75+.10*i, .028) for i, k in enumerate((0, 2, 4, 7, 9))]
-s = start['s8']; put(fx, pop(260, .15), s+2.55, .25); put(fx, swish(.35, 1500, 6000), s+2.55, .10); [put(fx, bell(784*2**(k/12)), s+4.1+.08*i, .03) for i, k in enumerate((0, 4, 7))]
+s = start['s8']; [put(fx, band(.16, 200, 2600)*np.exp(-np.arange(int(.16*SR))/SR*22), s+1.39*x, .12) for x in (.53, .78, 1)]; put(fx, pop(260, .15), s+2.80, .25); put(fx, swish(.35, 1500, 6000), s+2.80, .10); [put(fx, bell(784*2**(k/12)), s+4.1+.08*i, .03) for i, k in enumerate((0, 4, 7))]
 # ---- music: soft plucked pattern, written here so there is nothing to license ----
 def pluck(f, d=1.6): u = np.arange(int(d*SR))/SR; return sum(a*np.sin(2*np.pi*f*k*u)*np.exp(-u*(2.6+1.5*k)) for k, a in ((1, 1), (2, .45), (3, .22), (4, .1)))
 hz = lambda m: 440*2**((m-69)/12); beat = 60/96; CH = [(48, 64, 67, 72), (45, 64, 69, 72), (41, 65, 69, 72), (43, 62, 67, 71)]; i = 0

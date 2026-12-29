@@ -14,8 +14,7 @@ def seg(x, a, b): return ease((x-a)/(b-a))
 def lerp(a, b, t): return a+(b-a)*t
 
 # ---------- farmer ----------
-SKIN = mat('skin', plain((.30, .145, .075)), rough=.55); SHIRT = mat('shirt', plain((.72, .24, .05)), rough=.85); PANT = mat('pant', plain((.06, .09, .17)), rough=.9)
-STRAW = mat('straw', plain((.66, .47, .20)), rough=.85); BOOT = mat('boot', plain((.05, .035, .025)), rough=.6); DARK = mat('dark', plain((.012, .01, .01)), rough=.3)
+STRAW = mat('straw', plain((.66, .47, .20)), rough=.85);
 WICK = mat('wick', plain((.38, .21, .08)), rough=.9); BGC = mat('core', plain((.012, .045, .010)), rough=1)
 def lathe(prof, m, sx=1, sy=1, n=28):
     V, F = [], []
@@ -30,40 +29,7 @@ def capsule(L, r0, r1, m):
     return lathe(P_, m, n=16)
 def ball(r_, m, s=(1, 1, 1)):
     return lathe([(-r_*s[2]*math.cos(math.pi*j/14), max(.0005, r_*math.sin(math.pi*j/14))) for j in range(15)], m, s[0], s[1], 20)
-class Farmer:                                                  # faces local +X, 1.7 m tall
-    U, L = .29, .27
-    def __init__(s, loc, yaw):
-        s.root = obj('farmer', None, loc); s.root.rotation_euler = (0, 0, yaw)
-        for y in (-.095, .095):
-            obj('leg', lathe([(.07, .062), (.12, .066), (.45, .078), (.8, .10), (.95, .105)], PANT), (0, y, 0), parent=s.root)
-            obj('boot', ball(.07, BOOT, (1.75, .95, .9)), (.05, y, .055), parent=s.root)
-        obj('hip', lathe([(.80, .09), (.84, .135), (.92, .15), (.965, .15)], PANT, .82, 1.12), parent=s.root)
-        s.up = obj('up', None, (0, 0, .88), parent=s.root); s.up.rotation_mode = 'XYZ'
-        obj('torso', lathe([(-.02, .135), (.08, .15), (.2, .155), (.35, .175), (.47, .18), (.54, .15), (.585, .085), (.61, .05)], SHIRT, .78, 1.12), parent=s.up)
-        obj('neck', lathe([(.55, .052), (.68, .05)], SKIN), parent=s.up)
-        s.head = obj('head', None, (.012, 0, .70), parent=s.up); s.head.rotation_mode = 'XYZ'
-        obj('h', ball(.098, SKIN, (1, .9, 1.25)), (0, 0, .03), parent=s.head)
-        obj('nose', ball(.018, SKIN, (1.1, .9, 1.3)), (.098, 0, .02), parent=s.head)
-        for y in (-.036, .036):
-            obj('eye', ball(.012, DARK, (.6, 1, 1.2)), (.089, y, .052), parent=s.head)
-            obj('brow', ball(.02, DARK, (.4, 1, .22)), (.088, y, .078), parent=s.head)
-            obj('ear', ball(.022, SKIN, (.7, .5, 1.3)), (0, y*2.5, .035), parent=s.head)
-        obj('mou', ball(.034, DARK, (.35, 1, .22)), (.088, 0, -.018), parent=s.head)
-        obj('hat', lathe([(.075, .24), (.083, .245), (.092, .20), (.098, .125), (.16, .112), (.20, .09), (.212, .03)], STRAW), (-.01, 0, 0), parent=s.head)
-        s.arm = {}
-        for k, y in (('R', -.215), ('L', .215)):
-            sh = Vector((0, y, .50))
-            u = obj('ua', capsule(s.U, .056, .046, SHIRT), sh, parent=s.up); f = obj('fa', capsule(s.L, .037, .029, SKIN), parent=s.up); h = obj('hand', ball(.042, SKIN, (.75, .95, 1.5)), parent=s.up)
-            for q in (u, f, h): q.rotation_mode = 'QUATERNION'
-            s.arm[k] = (sh, u, f, h); s.reach(k, sh+Vector((.05, math.copysign(.05, y), -.52)))
-    def reach(s, k, p, world=False):                           # two-bone arm; p is the wrist target
-        if world: bpy.context.view_layer.update(); p = s.up.matrix_world.inverted() @ Vector(p)
-        sh, u, f, h = s.arm[k]; d = Vector(p)-sh; n_ = max(.05, min(d.length, s.U+s.L-.002)); d.normalize()
-        c = max(-1, min(1, (s.U**2+n_**2-s.L**2)/(2*s.U*n_)))
-        pole = Vector((-.5, math.copysign(.6, sh.y), -.75)); pole = (pole-d*pole.dot(d)).normalized()
-        el = sh+d*s.U*c+pole*s.U*math.sqrt(max(0, 1-c*c)); hd = sh+d*n_; fd = (hd-el).normalized()
-        u.rotation_quaternion = (el-sh).to_track_quat('Z', 'Y'); f.location = el; f.rotation_quaternion = fd.to_track_quat('Z', 'Y')
-        h.location = hd+fd*.035; h.rotation_quaternion = f.rotation_quaternion
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'farmer.py')).read())
 hero = [o for o in COL.objects if o.name.split('.')[0] in ('s', 'sc', 'l', 'wt', 'scion', 'm', 'tape', 't', 'bud', 'b', 'tw', 'y', 'w', 'p', 'st', 'f')]
 def hide(objs):
     for o in objs: o.hide_render = True
@@ -109,9 +75,11 @@ elif SHOT == 's2':                                             # fruit out of re
     def upd(u, t):
         v = seg(u, .34, .60)*(1-seg(u, .72, .86)); d = lerp(6.0, 8.6, v); a = math.radians(-80+6*u)
         co.location = (.45+d*math.cos(a), -.6+d*math.sin(a), lerp(1.25, 1.1, v)); tg.location = (.45, -.6, lerp(1.35, 5.6, v)); cam.lens = lerp(36, 31, v)
-        w_ = math.sin(t*5)*.02; fm.up.rotation_euler = (0, -.10, 0); fm.head.rotation_euler = (0, -.55, 0)
-        fm.root.location.z = max(0, math.sin(t*4.2))**2*.09*(u < .45)
-        fm.reach('R', (.24, -.12, 1.02+w_)); fm.reach('L', (.30, .20, .98-w_) if u < .6 else (.06, .30, .02))
+        c = (t % 1.05)/1.05 if u < .46 else 0                     # crouch, stretch, small jump, land
+        cr = math.sin(math.pi*min(1, c/.42)) if c < .42 else (.55*math.sin(math.pi*(c-.80)/.20) if c > .80 else 0); up_ = max(0, math.sin(math.pi*(c-.42)/.38)) if .42 < c < .80 else 0
+        dn = seg(u, .74, .88); w_ = .012*math.sin(t*6); z_ = 1.50-.15*cr+.10*up_; sh_ = Vector((0, 0, 0))
+        fm.pose(z=.945-.12*cr, dz=.16*up_, lean=-.05+.12*cr, hp=-.55+.45*dn, hy=.30*dn, feet={k: (.02*y, 0, .45*up_) for k, y in (('R', -1), ('L', 1))},
+                hands={'R': (Vector((.20, -.20, z_+.32*(1-.0*cr)+.16*up_+w_)), (.25, .1, 1), (.9, 0, -.2), .12+.3*(1-up_)), **({'L': (Vector((.24, .20, z_+.26+.16*up_-w_)), (.25, -.1, 1), (.9, 0, -.2), .12+.3*(1-up_))} if dn < .02 else {'L': (Vector((.24, .20, z_+.26)).lerp(Vector((.05, .30, .88)), dn), Vector((.25, -.1, 1)).lerp(Vector((.35, .1, -1)), dn), Vector((.9, 0, -.2)).lerp(Vector((-.1, -1, 0)), dn), .38)})})
 elif SHOT == 's3':                                             # saw, then the giant tips over
     base = lambda u: 192
     hide(hero); g_ = giant(); sw = obj('saw', None); sw.rotation_mode = 'XYZ'; V, F = [], []; nt = 46
@@ -150,27 +118,38 @@ else:                                                          # s8 picking by h
     cand = [p for p in PICK if 1.02 < p[1].z < 1.55 and p[1].dot(side_) > .55 and p[1].dot(camd) > -.35]
     fo_, fp, fs_ = max(cand or PICK, key=lambda p: p[1].dot(side_)+.5*p[1].dot(camd))
     par = fo_.parent; loc0 = fo_.location.copy(); fo_.animation_data_clear(); fo_.scale = (fs_,)*3
-    stand = Vector((fp.x, fp.y, 0))+side_*.42+camd*.16; dr = fp-stand
-    fm = Farmer((stand.x, stand.y, float(gz(stand.x, stand.y))), math.atan2(dr.y, dr.x))
-    bk = obj('basket', lathe([(0, .13), (.05, .16), (.16, .19), (.17, .20), (.185, .20), (.185, .175), (.13, .165)], WICK), stand+camd*.50-side_*.05)
+    stand = Vector((fp.x, fp.y, 0))+side_*.47+camd*.17; dr = fp-stand
+    fm = Farmer((stand.x, stand.y, float(gz(stand.x, stand.y))), math.atan2(dr.y, dr.x)); toc = (fm.M.to_3x3().inverted() @ camd); tsg = math.copysign(1, toc.y)
+    bk = obj('basket', lathe([(0, .13), (.05, .16), (.16, .19), (.17, .20), (.185, .20), (.185, .175), (.13, .165)], WICK), stand+camd*.42-side_*.42)
     RIPE = FRUIT.copy(); RIPE.node_tree.animation_data_clear(); FMR = FM.copy(); FMR.materials[0] = RIPE     # basket is ripe from the start
     for n_ in RIPE.node_tree.nodes:
         if n_.type == 'MIX_RGB': n_.inputs[0].default_value = 1
     for i in range(9):
-        a = i*2.4; q = Matrix.Rotation(1.4, 3, 'X').to_quaternion() @ Matrix.Rotation(a, 3, 'Z').to_quaternion()
-        obj('bf', FMR, bk.location+Vector((.04*math.sqrt(i)*math.cos(a), .04*math.sqrt(i)*math.sin(a), .25+.012*(i % 3)-.05)), q, 1.25)
+        lay = i < 6; a = i*math.pi/3+.3; c_ = side_*(.095*math.cos(a) if lay else .05*(i-7))+camd*(.080*math.sin(a) if lay else .03*(-1)**i)
+        d_ = Matrix.Rotation((-.7, .5, .15, -.3, .8, -.1, .45, -.5, .2)[i], 3, 'Z') @ side_*(-1)**i; q = (-(d_-UP*.12*(-1)**i)).normalized().to_track_quat('Z', 'Y')     # lying down, seen from the side
+        obj('bf', FMR, bk.location+c_+UP*(.185 if lay else .245)+q @ Vector((0, 0, .062*1.3)), q, 1.3)
     if SHOT == 's8': base = lambda u: lerp(168, 192, min(1, u/.34))
     else:
         base = lambda u: 192
         g_ = giant(); g_.location = (-7.5, 7.5, 0)
         o = bpy.data.objects.new('stump2', bpy.data.objects['stump'].data); COL.objects.link(o); o.location = (-7.5, 7.5, 0)
     def upd(u, t):
-        k1, k2 = (seg(u, .28, .52), seg(u, .60, .88)) if SHOT == 's8' else (1, 1)
-        fm.up.rotation_euler = (0, .10*k1*(1-k2), 0); fm.head.rotation_euler = (0, lerp(-.12, .18, k2), 0); bpy.context.view_layer.update()
-        M = fm.up.matrix_world.copy(); hand0, show, grab = M @ Vector((.10, -.27, .02)), M @ Vector((.36, -.10, .36)), fp-UP*.04*fs_
-        p = hand0.lerp(grab, k1).lerp(show, k2); dirp = (p-(M @ fm.arm['R'][0])).normalized(); fm.reach('R', p-dirp*.075, True)
-        fo_.location = loc0.lerp(show-par.matrix_world.translation+UP*.04*fs_+dirp*.03, k2)
-        if SHOT == 's8': shot_cam(u, (5.6, -90, 1.5, (fp.x*.6, fp.y*.6, 1.12), 38), (4.0, -84, 1.45, (stand.x*.80, stand.y*.80, 1.10), 38))
+        wk = min(1, u/.29) if SHOT == 's8' else 1; k1, k2 = (seg(u, .27, .50), seg(u, .58, .84)) if SHOT == 's8' else (1, 1)
+        g, sw_ = fm.walk(wk); br = .004*math.sin(t*2.2)
+        ctr = fp-UP*.062*fs_; Cg = fm.world(ctr); f0 = Vector((1, 0, .25)).normalized(); n0 = Vector((-.15, 0, 1))           # cup the mango from below
+        grab = Cg-f0*.068-(n0-f0*n0.dot(f0)).normalized()*(.016+.056*fs_)
+        a_ = dict(lean=.03+.10*k1*(1-k2), twist=tsg*.62*k2, hp=lerp(lerp(.05, -.10, k1), .16, k2)*1.0, hy=tsg*.55*k2*(1-.25*seg(u, .9, 1)))
+        T2 = Matrix.Rotation(a_['twist'], 3, 'Z'); show = Vector((g['x'], 0, .905))+T2 @ Vector((.33, -.10, .30+br)); idle = Vector((g['x']+.07+.16*sw_, -.255, .87+.03*abs(sw_)))
+        w1 = idle.lerp(grab, k1); w1.z -= .10*math.sin(math.pi*k1); w1 = w1.lerp(show, k2); w1.z += .03*math.sin(math.pi*k2)*0
+        f1 = Vector((.25+.3*sw_, 0, -1)).lerp(f0, k1).lerp(T2 @ Vector((.55, .80, .12)), k2); n1 = Vector((-.1, 1, .05)).lerp(n0, k1).lerp(Vector((0, 0, 1))+T2 @ Vector((-.25, 0, 0)), k2)
+        cl = lerp(.38, .16, seg(k1, .2, .8)); cl = lerp(cl, .46, seg(u, .50, .57) if SHOT == 's8' else 1)
+        fm.pose(**g, **a_, hands={'R': (w1, f1, n1, cl), 'L': (Vector((g['x']+.07-.16*sw_, .255, .87+.03*abs(sw_))), (.25-.3*sw_, 0, -1), (-.1, -1, 0), .38)})
+        if k2 > 0:
+            f1.normalize(); nn = (n1-f1*n1.dot(f1)).normalized(); Cw = fm.M @ (w1+f1*.068+nn*(.016+lerp(.056, .043, k2)*fs_)); ax = fm.M.to_3x3() @ f1.cross(nn)
+            q1 = Matrix.Rotation(0, 3, 'Z').to_quaternion(); q2 = (-ax).to_track_quat('-Z', 'Y'); Q = q1.slerp(q2, k2); fo_.rotation_mode = 'QUATERNION'; fo_.rotation_quaternion = Q
+            fo_.location = Cw+Q @ Vector((0, 0, .062*fs_))-par.matrix_world.translation
+        else: fo_.location = loc0
+        if SHOT == 's8': shot_cam(u, (5.6, -90, 1.5, (fp.x*.6, fp.y*.6, 1.12), 38), (2.75, -80, 1.42, (stand.x*.86, stand.y*.86, 1.12), 38))
         else: shot_cam(u, (6.6, -80, 1.6, (stand.x*.45, stand.y*.45, 1.3), 36), (10.4, -64, 2.2, (-.9, 1.4, 2.6), 33))
 so.rotation_euler[2] = math.radians({'s3': 0, 's4': 14, 's5': 22}.get(SHOT, 40))
 t0 = time.time()
