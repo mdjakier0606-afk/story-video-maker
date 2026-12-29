@@ -33,7 +33,7 @@ def bump(n, l, b, src, s, d=.02):
     k = n.new('ShaderNodeBump'); k.inputs['Strength'].default_value = s; k.inputs['Distance'].default_value = d
     l.new(src, k.inputs['Height']); l.new(k.outputs[0], b.inputs['Normal'])
 def m_bark(n, l, b):
-    t = noise(n, l, 9, 8, (1, 1, .28)); r = ramp(n, [(.3, (.045, .028, .018)), (.55, (.16, .105, .07)), (.75, (.30, .22, .155))])
+    t = noise(n, l, 9, 5, (1, 1, .28)); r = ramp(n, [(.3, (.045, .028, .018)), (.55, (.16, .105, .07)), (.75, (.30, .22, .155))])
     l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color']); bump(n, l, b, t.outputs[0], 1, .05)
 def m_cut(n, l, b):
     c = n.new('ShaderNodeTexCoord'); w = n.new('ShaderNodeTexWave'); w.wave_type = 'RINGS'; w.rings_direction = 'Z'
@@ -41,8 +41,8 @@ def m_cut(n, l, b):
     r = ramp(n, [(.0, (.20, .095, .035)), (.55, (.42, .235, .095)), (1, (.52, .32, .14))])
     l.new(c.outputs['Object'], w.inputs[0]); l.new(w.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color']); bump(n, l, b, w.outputs[0], .25, .01)
 def m_soil(n, l, b):
-    t = noise(n, l, 2.2, 10); r = ramp(n, [(.3, (.10, .045, .022)), (.52, (.23, .105, .05)), (.72, (.34, .18, .095))])
-    f = noise(n, l, 45, 6); l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color']); bump(n, l, b, f.outputs[0], .8, .03)
+    t = noise(n, l, 2.2, 5); r = ramp(n, [(.3, (.10, .045, .022)), (.52, (.23, .105, .05)), (.72, (.34, .18, .095))])
+    f = noise(n, l, 45, 3); l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color']); bump(n, l, b, f.outputs[0], .8, .03)
 def leafy(stops, trans=.35):
     def f(n, l, b):
         o = n.new('ShaderNodeObjectInfo'); g = n.new('ShaderNodeVertexColor'); g.layer_name = 'v'
@@ -277,7 +277,7 @@ FM = mesh('fruit', V, F, [FRUIT])
 ctr = Vector((0, 0, 1.55)); outer = sorted(fruits, key=lambda q: -((q[0]-ctr).length+.15*q[1].z)); R.shuffle(outer[:80])
 for w, td, par in outer[:34]:
     o = obj('p', PAN, w-par.location, aim(td+UP*.8), parent=par); f = 141+R.uniform(0, 6); key(o, 'scale', [(f, 0), (f+9, 1.1), (f+14, 1.1), (f+21, 0)])
-used = []
+used = []; PICK = []
 for w, td, par in outer:
     od = Vector((w.x, w.y, 0)).normalized(); w2 = w+od*.05
     if len(used) >= 26: break
@@ -286,6 +286,7 @@ for w, td, par in outer:
     tc = curve([w-par.location, lp+UP*.01, lp-UP*ln], .003, TWIG, .9); obj('st', tc, parent=par); grow(tc, [(1, 0), (f-2, 0), (f+8, 1)])
     for k in range(R.choice((1, 1, 2))):
         o = obj('f', FM, lp-UP*(ln-.004-.03*k)+Vector((.045*k, .03*k, 0)), Matrix.Rotation(R.random()*6.28, 3, 'Z').to_quaternion(), parent=par); s = R.uniform(1.3, 1.6)
+        PICK.append((o, w2-UP*ln, s))
         key(o, 'scale', [(f+4, 0), (f+22, s)])
 
 # ---------- light, sky, camera ----------
