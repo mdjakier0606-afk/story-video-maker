@@ -46,7 +46,7 @@ put(fx, band(.5, 700, 5000)*np.exp(-np.arange(int(.5*SR))/SR*9), s+2.45, .22); p
 s = start['s4']
 for i in range(8): put(fx, pop(360+38*i), s+.7+.36*i, .13); put(fx, swish(.35, 1800, 7000), s+.8+.36*i, .035)
 s = start['s5']
-for i in range(4): put(fx, band(.05, 1500, 8000)*np.exp(-np.arange(int(.05*SR))/SR*70), s+2.75+.36*i, .30); put(fx, swish(.35, 1200, 6000), s+2.95+.36*i, .06)
+for i in range(4): put(fx, band(.05, 1500, 8000)*np.exp(-np.arange(int(.05*SR))/SR*70), s+2.47+.16*i, .30); put(fx, swish(.35, 1200, 6000), s+2.60+.16*i, .06)
 s = start['s6']; src = lambda f: s+float(np.interp(f, [1, 134, 153, 157, 189, 216], [1, 161, 180, 187, 219, 240]))/FPS         # closeup frame -> film time
 put(fx, swish(.4, 2500, 9000), src(16), .20); put(fx, swish(.6, 900, 6000), src(28), .06); put(fx, band(.9, 500, 3800)*env(int(.9*SR), .1, .4), src(42), .13)
 for f in (93, 120): put(fx, swish(.55, 1800, 8000), src(f), .17)
@@ -79,7 +79,7 @@ with open(f'{tmp}/l.txt', 'w') as f:
 parts = []
 for s, n in SHOTS:
     pat = f'{CL}/%04d.jpg' if s == 's6' else f'{FR}/{s}_%04d.jpg'; q = f'{tmp}/{s}.mp4'; parts.append(q)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', pat, '-frames:v', str(n), '-vf', 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-preset', 'fast', q], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', pat, '-frames:v', str(n), '-vf', 'scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,format=yuv420p', '-c:v', 'libx264', '-crf', '26', '-preset', 'medium', q], check=True)
 open(f'{tmp}/p.txt', 'w').write(''.join(f"file '{q}'\n" for q in parts))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/p.txt', '-i', wv, '-c:v', 'copy', '-af', AF, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', OUT], check=True)
 print('wrote', OUT, round(DUR, 2))

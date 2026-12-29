@@ -136,6 +136,11 @@ elif SHOT == 's4':                                             # shoots burst ou
     def upd(u, t): shot_cam(u, (1.75, -128, 1.32, (0, 0, .74), 40), (2.0, -92, 1.18, (0, 0, .92), 38))
 elif SHOT == 's5':                                             # weak shoots removed
     base = lambda u: lerp(50, 51.5, u/.5) if u < .5 else lerp(51.5, 67.5, min(1, (u-.5)/.42))
+    for o in COL.objects:                                      # let every cut shoot reach the ground before the shot ends
+        if o.name.split('.')[0] == 's' and o.animation_data:
+            for fc in o.animation_data.action.fcurves:
+                for k in fc.keyframe_points:
+                    for h in (k.handle_left, k.co, k.handle_right): h.x = 53+(h.x-53)*.45
     def upd(u, t): shot_cam(u, (2.55, -96, 1.75, (0, 0, .86), 38), (2.3, -62, 1.95, (0, 0, .82), 38))
 elif SHOT == 's7':                                             # leaves, branches, flowers
     base = lambda u: lerp(94, 158, u*.96)
