@@ -20,7 +20,7 @@ def m_wood(n, l, b):
     t = noise(n, l, 6, 5, (1, 1, .06)); r = ramp(n, [(.3, (.62, .46, .22)), (.7, (.83, .70, .43))]); l.new(t.outputs[0], r.inputs[0]); l.new(r.outputs[0], b.inputs['Base Color']); bump(n, l, b, t.outputs[0], .3, .02)
 WOOD = mat('wood', m_wood, rough=.45, spec=.45); GREEN = mat('cambium', plain((.24, .50, .05)), rough=.4, spec=.5)
 def metal(n, l, b): b.inputs['Base Color'].default_value = (.78, .80, .82, 1); b.inputs['Metallic'].default_value = 1
-STEEL = mat('steel', metal, rough=.22); HANDLE = mat('handle', plain((.23, .055, .02)), rough=.35, spec=.5)
+STEEL = mat('steel', metal, rough=.32); HANDLE = mat('handle', plain((.23, .055, .02)), rough=.35, spec=.5)
 FILM = mat('film', plain((.60, .63, .62)), rough=.28, spec=.5)
 YOUNG.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .35
 
@@ -97,6 +97,38 @@ kk = [(1, (3.5, -5, .6), (P, 0, -.35)), (12, (1.2, -2.6, .1), (P, 0, -.35)), (22
       (38, (0, .1, .62), (0, -.06, P)), (46, (0, .0, -.15), (0, .05, P)), (64, (0, .15, -1.75), (0, -.03, P)), (70, (0, .1, -1.6), (0, 0, P)), (80, (0, .6, 2.2), (0, 0, P)), (86, (2.8, .9, 5.2), (0, 0, P)),
       (92, (.62, .2, HZ+WL+.75), (0, 0, P)), (106, (.12, .0, HZ+.1), (0, 0, P)), (110, (.9, .3, HZ-.4), (0, 0, P)), (114, (1.6, 2.4, HZ+3), (0, 0, P)),
       (119, (-.62, .2, HZ+WL+.75), (0, 0, P)), (132, (-.12, .0, HZ+.1), (0, 0, P)), (136, (-1.2, 1.5, HZ-.3), (0, 0, P)), (146, (-6, 9, HZ+1), (0, 0, P))]
+def lerp(a, b, t): return a+(b-a)*t
+def lathe(prof, m, sx=1, sy=1, n=28):
+    V, F = [], []
+    for j, (z, r_) in enumerate(prof):
+        V += [(sx*r_*math.cos(6.28319*i/n), sy*r_*math.sin(6.28319*i/n), z) for i in range(n)]
+        if j: F += [((j-1)*n+i, (j-1)*n+(i+1) % n, j*n+(i+1) % n, j*n+i) for i in range(n)]
+    F += [tuple(range(n))[::-1], tuple(range((len(prof)-1)*n, len(prof)*n))]
+    return mesh('la', V, F, [m])
+def ball(r_, m, s=(1, 1, 1)):
+    return lathe([(-r_*s[2]*math.cos(math.pi*j/14), max(.0005, r_*math.sin(math.pi*j/14))) for j in range(15)], m, s[0], s[1], 20)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'farmer.py')).read().split('class Farmer:')[0])        # the hand that holds the knife, built like the farmer's
+def ring(x, th, R_): return Vector((x, R_*.88*math.cos(math.radians(th)), R_*math.sin(math.radians(th))))    # a point beside the handle; 0 = behind it, -90 = below, -180 = viewer's side
+hp_ = []; nails = []
+for x, r_, end in ((3.30, .335, -212), (4.02, .35, -218), (4.72, .335, -214), (5.34, .29, -205)):
+    pts = [ring(x+.10*(th < -100)*(th+100)/-110*-1, th, .40+r_*.93) for th in (35, -20, -62, -104, -146, -180, end)]; rr = [.42, 1.08, 1.0, 1.06, .98, 1.0, .86]; rr[0] = 1.1
+    for a, b, p, q in zip(pts, pts[1:], rr, rr[1:]): hp_.append(cone(a, b, r_*p, r_*q))
+    t_ = ring(x-.10, end+4, .40+r_*1.68); nails.append((t_, (t_-ring(x-.10, end+4, 0)).normalized(), (ring(x, end, 1)-ring(x, end+25, 1)).normalized(), r_))
+th_ = [ring(5.0, 62, 1.15), ring(4.0, 78, .92), ring(3.15, 104, .80), ring(2.45, 118, .76)]
+for a, b, p, q in zip(th_, th_[1:], (.56, .47, .42), (.47, .42, .34)): hp_.append(cone(a, b, p, q))
+t_ = ring(2.55, 112, 1.10); nails.append((t_, (t_-ring(2.55, 112, 0)).normalized(), Vector((-1, 0, 0)), .40))
+hp_ += [ell((4.45, 1.22, .22), (1.55, .62, 1.02)), ell((5.3, 1.35, .55), (1.25, .75, .95)), cone((5.2, 1.4, .5), (7.4, 3.0, 1.3), .92, .80), cone((7.4, 3.0, 1.3), (15, 9.5, 5), .82, 1.35)]
+SKIN2 = SKIN.copy(); SKIN2.name = 'skin2'
+for q in SKIN2.node_tree.nodes:
+    if q.type == 'VALTORGB':
+        for e_ in q.color_ramp.elements: e_.color = [c*.66 for c in e_.color[:3]]+[1]
+    if q.type == 'TEX_NOISE': q.inputs['Scale'].default_value = 5
+    if q.type == 'BUMP': q.inputs['Strength'].default_value = .22
+SKIN2.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .62
+hb_ = Blob(SKIN2, .085, 5, kn); hb_.set(hp_)
+NAIL = mat('nail', plain((.36, .19, .12)), rough=.35, spec=.5)
+for p, up_, fw, r_ in nails:
+    xx = fw.cross(up_).normalized(); o = obj('nail', ball(1, NAIL, (1, 1, 1)), p-up_*.05, None, parent=kn); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Matrix((xx, up_.cross(xx), up_)).transposed().to_quaternion(); o.scale = (r_*.62, r_*.80, r_*.22)
 for f, lo, ro in kk:
     kn.location = lo; kn.rotation_euler = ro; kn.keyframe_insert('location', frame=f); kn.keyframe_insert('rotation_euler', frame=f)
 # lean the blade along the wedge face while shaving (blade local X tilt)

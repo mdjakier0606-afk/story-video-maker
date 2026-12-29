@@ -135,7 +135,7 @@ WH = [whorl(f'wh{i}', LEAF, 19, .215) for i in range(4)]; WY = [whorl(f'wy{i}', 
 v, f, c = leaf_geo(.15, .024, .3); LEAF1 = mesh('leaf1', v, f, [YOUNG], c); DL = mesh('dl', leaf_geo(.17, .028, -.5)[0], f, [DEAD], c)
 
 # ---------- stump ----------
-def slope(x, y): return .74+.20*x-.05*y
+def slope(x, y): return .74+.03*x-.01*y
 NA, NH = 96, 40; V = []; F = []; mi = []
 def rad(a, h): return .30*(1+.95*math.exp(-h*9)*(.55+.45*math.cos(5*a+.6))+.05*math.sin(3*a+1)+.03*math.sin(7*a+h*4)+.018*math.sin(19*a+3*math.sin(h*9)))
 for j in range(NH+1):
