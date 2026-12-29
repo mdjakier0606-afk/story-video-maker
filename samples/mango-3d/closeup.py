@@ -169,6 +169,12 @@ for s, f0, f1 in ((1, 94, 106), (-1, 121, 132)):
     F += strip(0, 17, 17); mi += [1]*16
     o = obj('shav', mesh('shav', V, F, [SCION, WOOD], mi=mi), parent=sc); o.rotation_mode = 'XYZ'
     key(o, 'location', [(f0, (0, 0, 0)), (f1, (s*.32, 0, -.05)), (f1+14, (s*3.0, -1.2, -9))]); key(o, 'rotation_euler', [(f0, (0, 0, 0)), (f1, (0, s*.16, 0)), (f1+14, (.6, s*2.6, 0))]); key(o, 'scale', [(f1+14, 1), (f1+15, 0)])
+for s, f0 in ((1, 95), (-1, 122)):                 # whole bark that hides the coming cut until the knife is there
+    V, F = [], []
+    for j in range(41):
+        z = -.004+(WL+.30)*j/40; r = rc(max(0, z))+(.008 if j < 37 else .008-.011*(j-36)/4); V += [(s*r*math.cos(b), r*math.sin(b), z) for b in [math.radians(-92+184*i/32) for i in range(33)]]
+        if j: F += strip((j-1)*33, j*33, 33)
+    o = obj('whole', mesh('whole', V, F, [SCION]), parent=sc); key(o, 'scale', [(1, 1), (f0-1, 1), (f0, 0)], 'CONSTANT')
 # buds that wake up at the end
 budm = mesh('bud', *(lambda V, F: (V, F))([(.15*math.sin(math.pi*min(1, .12+j/9))*math.cos(i*.6283), .13*math.sin(math.pi*min(1, .12+j/9))*math.sin(i*.6283), .42*j/8) for j in range(9) for i in range(10)], [((j-1)*10+i, (j-1)*10+(i+1) % 10, j*10+(i+1) % 10, j*10+i) for j in range(1, 9) for i in range(10)]), [TWIG])
 for z, az, f in ((3.4, -1.9, 196), (4.6, -.5, 192), (5.6, -2.7, 189)):
